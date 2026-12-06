@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mi día · Hábitos y enfoque</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#15121f; --surface:#1f1b2e; --surface2:#2a2540; --line:#3a3458;
+  --text:#ede9f7; --muted:#9a93b8; --accent:#8b9cff; --accent2:#ffb454; --ok:#7ee0b5; --danger:#ff8a8a; --met-bg:#33283a; --on-accent:#14112a;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5;min-height:100vh}
+.wrap{max-width:980px;margin:0 auto;padding:28px 18px 48px}
+header{margin-bottom:22px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+h1{font-size:clamp(2rem,6vw,3.2rem);font-weight:800;margin:0;letter-spacing:-.03em;line-height:1.05}
+.date{color:var(--muted);margin:6px 0 0;text-transform:capitalize}
+.grid{display:grid;gap:18px;grid-template-columns:1.5fr 1fr}
+@media(max-width:800px){.grid{grid-template-columns:1fr}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px}
+.progress-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:12px}
+.pct{font-size:3rem;font-weight:800;letter-spacing:-.04em;line-height:1}
+.sub{color:var(--muted);font-size:.95rem}
+.bar{height:14px;background:var(--surface2);border-radius:99px;overflow:hidden}
+.fill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--ok));transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.add{display:flex;gap:10px;margin:18px 0 6px}
+input[type=text],input[type=number]{flex:1;min-width:0;background:var(--surface2);border:1px solid var(--line);color:var(--text);font:inherit;padding:12px 14px;border-radius:12px}
+input::placeholder{color:var(--muted)}
+button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:12px 18px;font-weight:600;background:var(--accent);color:var(--on-accent);transition:transform .12s,filter .12s}
+button:hover{filter:brightness(1.08)}button:active{transform:scale(.97)}
+button.ghost{background:var(--surface2);color:var(--text);border:1px solid var(--line)}
+:focus-visible{outline:2px solid var(--accent2);outline-offset:2px}
+:root[data-theme="light"]{
+  color-scheme:light;
+  --bg:#f4f2fb; --surface:#ffffff; --surface2:#eeebf8; --line:#d9d4ec;
+  --text:#1e1a30; --muted:#645d84; --accent:#5062e0; --accent2:#c96a06; --ok:#1c9467;
+  --danger:#d43d3d; --met-bg:#fff1dc; --on-accent:#ffffff;
+}
+body,.card,li,input,.c,.bar{transition:background-color .25s,border-color .25s,color .25s}
+.theme{padding:9px 14px;white-space:nowrap}
+ul{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:10px}
+li{display:flex;align-items:center;gap:12px;background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+li.done .t{color:var(--muted);text-decoration:line-through}
+.chk{appearance:none;-webkit-appearance:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--muted);background:transparent;cursor:pointer;flex:none;display:grid;place-items:center;padding:0;transition:all .15s}
+.chk:checked{background:var(--ok);border-color:var(--ok)}
+.chk:checked::after{content:"✓";color:var(--on-accent);font-weight:800;font-size:15px}
+.t{flex:1;min-width:0;overflow-wrap:anywhere}
+.dots{display:flex;gap:4px;flex:none}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--line)}
+.dot.on{background:var(--accent)}
+.dot.today{outline:1.5px solid var(--accent2);outline-offset:1px}
+.del{background:transparent;color:var(--muted);padding:4px 8px;font-size:1.2rem;line-height:1}
+.del:hover{color:var(--danger)}
+.empty{color:var(--muted);text-align:center;padding:22px 8px}
+.timer h2{margin:0 0 4px;font-size:1.1rem}
+.clock{font-size:clamp(3.4rem,12vw,4.6rem);font-weight:800;letter-spacing:-.04em;font-variant-numeric:tabular-nums;margin:10px 0;color:var(--accent2)}
+.presets{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.presets button{padding:8px 14px}
+.presets button.sel{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.row{display:flex;gap:10px}.row button{flex:1}
+.custom{display:flex;gap:8px;align-items:center;margin-top:14px;color:var(--muted);font-size:.95rem}
+.custom input{max-width:90px}
+.sessions{margin-top:16px;color:var(--muted);font-size:.95rem}
+.sessions b{color:var(--text)}
+.timer.finished .clock{animation:pulse 1s ease-in-out 3}
+@keyframes pulse{50%{opacity:.35}}
+.streak{margin-top:18px}
+.streak-head{display:flex;gap:32px;align-items:flex-end;flex-wrap:wrap;margin-bottom:20px}
+.big{font-size:3rem;font-weight:800;letter-spacing:-.04em;line-height:1}
+.streak-grid{display:grid;gap:26px;grid-template-columns:1fr 1fr}
+@media(max-width:800px){.streak-grid{grid-template-columns:1fr}}
+.streak h3{margin:0 0 10px;font-size:1rem}
+.cal-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.cal-nav button{padding:6px 12px}
+.cal-nav button:disabled{opacity:.35;cursor:default}
+.cal-nav b{text-transform:capitalize}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.wd{text-align:center;color:var(--muted);font-size:.8rem}
+.c{aspect-ratio:1;background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:3px 5px;display:flex;flex-direction:column;justify-content:space-between;font-size:.72rem;color:var(--muted);min-width:0}
+.c.blank{background:transparent;border-color:transparent}
+.c.fut,.c.pre{opacity:.35}
+.c.met{border-color:var(--accent2);background:var(--met-bg)}
+.c.miss .m{color:var(--danger)}
+.c.now{outline:2px solid var(--accent);outline-offset:1px}
+.c .m{align-self:center;font-size:1.15rem;line-height:1}
+.legend{display:flex;gap:16px;margin-top:10px;color:var(--muted);font-size:.85rem}
+.chart{display:flex;align-items:flex-end;gap:6px;height:150px;border-bottom:1px solid var(--line)}
+.col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;min-width:0}
+.col i{display:block;width:100%;max-width:26px;border-radius:6px 6px 0 0;background:var(--accent);min-height:4px}
+.col.met i{background:var(--ok)}
+.col span{font-size:.85rem;line-height:1.3;height:1.3em}
+.labels{display:flex;gap:6px;margin-top:4px}
+.labels span{flex:1;text-align:center;font-size:.7rem;color:var(--muted)}
+@media(prefers-reduced-motion:reduce){.fill{transition:none}.timer.finished .clock{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Mi día</h1>
+      <p class="date" id="date"></p>
+    </div>
+    <button class="ghost theme" id="themeBtn" aria-label="Cambiar entre modo día y modo noche"></button>
+  </header>
+
+  <div class="grid">
+    <main class="card">
+      <div class="progress-head">
+        <div class="pct" id="pct">0%</div>
+        <div class="sub" id="count">0 de 0 completadas</div>
+      </div>
+      <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="bar"><div class="fill" id="fill"></div></div>
+
+      <div class="add">
+        <input type="text" id="new" placeholder="Nuevo hábito o meta del día" maxlength="120" aria-label="Nueva tarea">
+        <button id="addBtn">Agregar</button>
+      </div>
+      <ul id="list"></ul>
+    </main>
+
+    <aside class="card timer" id="timerCard">
+      <h2>Temporizador de enfoque</h2>
+      <div class="sub" id="status">Elige una duración y empieza.</div>
+      <div class="clock" id="clock">25:00</div>
+      <div class="presets" id="presets"></div>
+      <div class="row">
+        <button id="startBtn">Iniciar</button>
+        <button class="ghost" id="resetBtn">Reiniciar</button>
+      </div>
+      <div class="custom">
+        <label for="custom">Minutos:</label>
+        <input type="number" id="custom" min="1" max="180" value="25">
+        <button class="ghost" id="setBtn">Fijar</button>
+      </div>
+      <div class="sessions">Sesiones hoy: <b id="sessions">0</b></div>
+    </aside>
+  </div>
+
+  <section class="card streak">
+    <div class="streak-head">
+      <div><div class="big" id="streakNum">🔥 0</div><div class="sub" id="streakLbl">días de racha</div></div>
+      <div><div class="big" id="bestNum" style="color:var(--muted)">0</div><div class="sub">mejor racha</div></div>
+    </div>
+    <div class="streak-grid">
+      <div>
+        <div class="cal-nav">
+          <button class="ghost" id="prevM" aria-label="Mes anterior">‹</button>
+          <b id="monthLbl"></b>
+          <button class="ghost" id="nextM" aria-label="Mes siguiente">›</button>
+        </div>
+        <div class="cal" id="cal"></div>
+        <div class="legend"><span>🔥 Meta cumplida</span><span><span style="color:var(--danger)">✗</span> No cumplida</span></div>
+      </div>
+      <div>
+        <h3>Cumplimiento de los últimos 14 días</h3>
+        <div class="chart" id="chart"></div>
+        <div class="labels" id="chartLbl"></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+const KEY = "habitos-v1";
+const $ = id => document.getElementById(id);
+const dayKey = d => d.toLocaleDateString("en-CA");
+const today = () => dayKey(new Date());
+
+let state = { tasks: [], mins: 25, sessions: {}, history: {}, start: null, theme: "dark" };
+try {
+  const raw = localStorage.getItem(KEY);
+  if (raw) state = Object.assign(state, JSON.parse(raw));
+} catch (e) {}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+
+/* ---------- Tareas ---------- */
+let currentDay = today();
+function last7() {
+  const out = [];
+  for (let i = 6; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); out.push(dayKey(d)); }
+  return out;
+}
+function render() {
+  const t = today(), days = last7();
+  $("date").textContent = new Date().toLocaleDateString("es", { weekday: "long", day: "numeric", month: "long" });
+  const list = $("list"); list.innerHTML = "";
+  if (!state.tasks.length) {
+    const e = document.createElement("li");
+    e.className = "empty"; e.style.display = "block";
+    e.textContent = "Aún no tienes tareas. Escribe una arriba y pulsa Agregar.";
+    list.appendChild(e);
+  }
+  state.tasks.forEach(task => {
+    const done = task.log.includes(t);
+    const li = document.createElement("li"); if (done) li.className = "done";
+    const cb = document.createElement("input"); cb.type = "checkbox"; cb.className = "chk"; cb.checked = done;
+    cb.setAttribute("aria-label", "Completar: " + task.text);
+    cb.onchange = () => {
+      task.log = cb.checked ? [...new Set([...task.log, t])] : task.log.filter(x => x !== t);
+      save(); render();
+    };
+    const txt = document.createElement("span"); txt.className = "t"; txt.textContent = task.text;
+    const dots = document.createElement("div"); dots.className = "dots"; dots.title = "Últimos 7 días";
+    days.forEach(d => {
+      const s = document.createElement("span");
+      s.className = "dot" + (task.log.includes(d) ? " on" : "") + (d === t ? " today" : "");
+      dots.appendChild(s);
+    });
+    const del = document.createElement("button"); del.className = "del"; del.textContent = "×";
+    del.setAttribute("aria-label", "Eliminar: " + task.text);
+    del.onclick = () => { state.tasks = state.tasks.filter(x => x.id !== task.id); save(); render(); };
+    li.append(cb, txt, dots, del); list.appendChild(li);
+  });
+  const total = state.tasks.length;
+  const n = state.tasks.filter(x => x.log.includes(t)).length;
+  const pct = total ? Math.round(n / total * 100) : 0;
+  $("pct").textContent = pct + "%";
+  $("fill").style.width = pct + "%";
+  $("bar").setAttribute("aria-valuenow", pct);
+  $("count").textContent = n + " de " + total + " completadas";
+  $("sessions").textContent = state.sessions[t] || 0;
+  state.history[t] = { done: n, total };
+  if (!state.start) { const all = state.tasks.flatMap(x => x.log).sort(); state.start = all[0] || t; }
+  save(); drawStreak();
+}
+function addTask() {
+  const v = $("new").value.trim(); if (!v) return;
+  state.tasks.push({ id: Date.now() + Math.random().toString(36).slice(2, 6), text: v, log: [] });
+  $("new").value = ""; save(); render(); $("new").focus();
+}
+$("addBtn").onclick = addTask;
+$("new").addEventListener("keydown", e => { if (e.key === "Enter") addTask(); });
+setInterval(() => { if (today() !== currentDay) { currentDay = today(); render(); } }, 30000);
+
+/* ---------- Temporizador ---------- */
+let remaining = state.mins * 60, endAt = null, tick = null;
+const fmt = s => String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+function drawClock() {
+  $("clock").textContent = fmt(remaining);
+  document.title = endAt ? fmt(remaining) + " · Enfoque" : "Mi día · Hábitos y enfoque";
+}
+function drawPresets() {
+  const box = $("presets"); box.innerHTML = "";
+  [15, 25, 45, 60].forEach(m => {
+    const b = document.createElement("button");
+    b.className = "ghost" + (state.mins === m ? " sel" : ""); b.textContent = m + " min";
+    b.onclick = () => setMins(m); box.appendChild(b);
+  });
+  $("custom").value = state.mins;
+}
+function setMins(m) {
+  m = Math.max(1, Math.min(180, parseInt(m) || 25));
+  stop(); state.mins = m; remaining = m * 60; save(); drawPresets(); drawClock();
+  $("status").textContent = "Listo para " + m + " minutos."; $("timerCard").classList.remove("finished");
+}
+function stop() { clearInterval(tick); tick = null; endAt = null; $("startBtn").textContent = "Iniciar"; }
+function beep() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    [0, .35, .7].forEach(d => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.frequency.value = 880; o.connect(g); g.connect(ctx.destination);
+      g.gain.setValueAtTime(.15, ctx.currentTime + d); g.gain.exponentialRampToValueAtTime(.001, ctx.currentTime + d + .3);
+      o.start(ctx.currentTime + d); o.stop(ctx.currentTime + d + .3);
+    });
+  } catch (e) {}
+}
+function finish() {
+  stop(); remaining = state.mins * 60;
+  const t = today(); state.sessions[t] = (state.sessions[t] || 0) + 1; save();
+  drawClock(); render(); beep();
+  $("status").textContent = "¡Sesión terminada! Toma un respiro.";
+  const c = $("timerCard"); c.classList.remove("finished"); void c.offsetWidth; c.classList.add("finished");
+}
+$("startBtn").onclick = () => {
+  if (endAt) { remaining = Math.max(0, Math.round((endAt - Date.now()) / 1000)); stop(); $("status").textContent = "En pausa."; $("startBtn").textContent = "Continuar"; drawClock(); return; }
+  $("timerCard").classList.remove("finished");
+  endAt = Date.now() + remaining * 1000;
+  $("startBtn").textContent = "Pausar"; $("status").textContent = "Concéntrate en una sola cosa.";
+  tick = setInterval(() => {
+    remaining = Math.max(0, Math.round((endAt - Date.now()) / 1000));
+    drawClock(); if (remaining <= 0) finish();
+  }, 250);
+};
+$("resetBtn").onclick = () => setMins(state.mins);
+$("setBtn").onclick = () => setMins($("custom").value);
+$("custom").addEventListener("keydown", e => { if (e.key === "Enter") setMins($("custom").value); });
+
+/* ---------- Racha y calendario ---------- */
+let viewMonth = new Date(); viewMonth.setDate(1);
+function dayStat(d) {
+  const h = state.history[d]; if (h) return h;
+  return { done: state.tasks.filter(x => x.log.includes(d)).length, total: state.tasks.length };
+}
+const isMet = d => { const s = dayStat(d); return s.total > 0 && s.done === s.total; };
+function drawStreak() {
+  const t = today(), start = state.start || t;
+  let cur = 0; const d = new Date(); if (!isMet(t)) d.setDate(d.getDate() - 1);
+  while (dayKey(d) >= start && isMet(dayKey(d))) { cur++; d.setDate(d.getDate() - 1); }
+  let best = 0, run = 0; const it = new Date(start + "T00:00:00");
+  while (dayKey(it) <= t) { if (isMet(dayKey(it))) { run++; best = Math.max(best, run); } else run = 0; it.setDate(it.getDate() + 1); }
+  $("streakNum").textContent = (cur ? "🔥 " : "") + cur;
+  $("streakLbl").textContent = cur === 1 ? "día de racha" : "días de racha";
+  $("bestNum").textContent = best;
+
+  // Calendario
+  const y = viewMonth.getFullYear(), m = viewMonth.getMonth();
+  $("monthLbl").textContent = viewMonth.toLocaleDateString("es", { month: "long", year: "numeric" });
+  const cal = $("cal"); cal.innerHTML = "";
+  "LMXJVSD".split("").forEach(c => { const w = document.createElement("div"); w.className = "wd"; w.textContent = c; cal.appendChild(w); });
+  const offset = (new Date(y, m, 1).getDay() + 6) % 7, days = new Date(y, m + 1, 0).getDate();
+  for (let i = 0; i < offset; i++) { const b = document.createElement("div"); b.className = "c blank"; cal.appendChild(b); }
+  for (let n = 1; n <= days; n++) {
+    const key = dayKey(new Date(y, m, n)), c = document.createElement("div"), mk = document.createElement("span");
+    c.className = "c"; mk.className = "m";
+    const s = dayStat(key);
+    if (key > t) c.classList.add("fut");
+    else if (key < start) c.classList.add("pre");
+    else if (isMet(key)) { c.classList.add("met"); mk.textContent = "🔥"; }
+    else if (key < t || s.total > 0) { if (key < t) { c.classList.add("miss"); mk.textContent = "✗"; } }
+    if (key === t) c.classList.add("now");
+    if (key <= t && key >= start && s.total) c.title = s.done + " de " + s.total + " completadas";
+    const num = document.createElement("span"); num.textContent = n;
+    c.append(num, mk); cal.appendChild(c);
+  }
+  const cm = new Date(); $("nextM").disabled = y === cm.getFullYear() && m === cm.getMonth();
+
+  // Gráfica 14 días
+  const ch = $("chart"), lb = $("chartLbl"); ch.innerHTML = ""; lb.innerHTML = "";
+  for (let i = 13; i >= 0; i--) {
+    const dd = new Date(); dd.setDate(dd.getDate() - i); const key = dayKey(dd), s = dayStat(key);
+    const pct = s.total ? Math.round(s.done / s.total * 100) : 0, met = isMet(key);
+    const col = document.createElement("div"); col.className = "col" + (met ? " met" : "");
+    col.title = dd.toLocaleDateString("es", { day: "numeric", month: "short" }) + ": " + pct + "%";
+    const f = document.createElement("span"); f.textContent = met ? "🔥" : "";
+    const bar = document.createElement("i"); bar.style.height = Math.max(4, pct * 1.1) + "px";
+    col.append(f, bar); ch.appendChild(col);
+    const l = document.createElement("span"); l.textContent = dd.getDate(); lb.appendChild(l);
+  }
+}
+$("prevM").onclick = () => { viewMonth.setMonth(viewMonth.getMonth() - 1); drawStreak(); };
+$("nextM").onclick = () => { viewMonth.setMonth(viewMonth.getMonth() + 1); drawStreak(); };
+
+/* ---------- Modo día / noche ---------- */
+function applyTheme() {
+  const light = state.theme === "light";
+  document.documentElement.dataset.theme = light ? "light" : "dark";
+  $("themeBtn").textContent = light ? "🌙 Modo noche" : "☀️ Modo día";
+}
+$("themeBtn").onclick = () => { state.theme = state.theme === "light" ? "dark" : "light"; save(); applyTheme(); };
+applyTheme();
+
+render(); drawPresets(); drawClock();
+</script>
+</body>
+</html>
